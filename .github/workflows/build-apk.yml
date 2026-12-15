@@ -45,10 +45,13 @@ jobs:
             set -x
             mkdir -p apk
             BT="$ANDROID_HOME/build-tools/37.0.0"
+            set -o pipefail
             ls -l "$BT/apksigner" "$BT/zipalign"
+            base64 -d signing/release_key.b64 > /tmp/release.jks
+            ls -l /tmp/release.jks
             cp app/app/build/outputs/apk/debug/app-debug.apk apk/raw.apk
             "$BT/zipalign" -f 4 apk/raw.apk apk/aligned.apk
-            "$BT/apksigner" sign --ks signing/release.jks \
+            "$BT/apksigner" sign --ks /tmp/release.jks \
               --ks-pass pass:v2301a2026 --key-pass pass:v2301a2026 \
               --v1-signing-enabled true --v2-signing-enabled true \
               --out "apk/V2301A一键临时Root.apk" apk/aligned.apk
