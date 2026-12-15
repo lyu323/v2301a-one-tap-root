@@ -1,0 +1,67 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKMGR=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "ndk;28.2.13676358" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        working-directory: app
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Sign with fixed key and publish APK
+        run: |
+          set -e
+          mkdir -p apk
+          BT="$ANDROID_HOME/build-tools/37.0.0"
+          cp app/app/build/outputs/apk/debug/app-debug.apk apk/raw.apk
+          "$BT/zipalign" -f 4 apk/raw.apk apk/aligned.apk
+          "$BT/apksigner" sign --ks signing/release.jks \
+            --ks-pass pass:v2301a2026 --key-pass pass:v2301a2026 \
+            --min-sdk-version 33 --v1-signing-enabled true --v2-signing-enabled true \
+            --out "apk/V2301A一键临时Root.apk" apk/aligned.apk
+          "$BT/apksigner" verify --verbose "apk/V2301A一键临时Root.apk"
+          rm -f apk/raw.apk apk/aligned.apk
+          ls -lh apk/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/
+          if git diff --cached --quiet; then echo "APK unchanged"; else git commit -m "CI: 构建并签名 V2301A 一键临时 Root APK"; git push; fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: V2301A-one-tap-root-apk
+          path: apk/*.apk
+          if-no-files-found: error
