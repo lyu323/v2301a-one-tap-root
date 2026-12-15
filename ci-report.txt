@@ -21,6 +21,6 @@ java.io.FileNotFoundException: signing/release.jks (No such file or directory)
 sign outcome: success
 ANDROID_HOME=/usr/local/lib/android/sdk
 total 127M
--rw-r--r-- 1 runner runner  62M Dec 15 14:38 aligned.apk
--rw-r--r-- 1 runner runner  62M Dec 15 14:38 raw.apk
--rw-r--r-- 1 runner runner 2.9M Dec 15 14:38 官方V2301A一键越狱-v1.0.1.apk
+-rw-r--r-- 1 runner runner  62M Dec 15 14:42 aligned.apk
+-rw-r--r-- 1 runner runner  62M Dec 15 14:42 raw.apk
+-rw-r--r-- 1 runner runner 2.9M Dec 15 14:42 官方V2301A一键越狱-v1.0.1.apk
