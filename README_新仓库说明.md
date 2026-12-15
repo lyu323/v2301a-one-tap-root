@@ -45,3 +45,42 @@ NDK 28 / CMake 3.22 → `./gradlew :app:assembleDebug` → 用仓库内固定密
 - 设备端 ko：官方 `dfroot-android12-5.10.ko`（14,120B，vermagic 与本机匹配）
 
 整体按 GPL-2.0-only 分发；仅用于自有设备研究与 root 管理。
+
+## v1.0.2-fixed：修复官方原包两个致命 bug
+
+装官方 v1.0.1 原包跑出 `ERROR: java.net.SocketException: socket failed: EPERM`，
+37ms 就 FAIL —— 这次才真正进到利用链第一步，所以能定位到确切原因：
+
+**① Manifest 漏了 `android.permission.INTERNET`**
+Android 上 `untrusted_app` 域创建 socket 需要 INTERNET 权限，缺失时 `socket()`
+被 SELinux 拦下直接 EPERM。`IpSecManager.openUdpEncapsulationSocket()` 与
+`DatagramSocket()` 都过不去。对比三个正经上游全部声明了该权限：
+- `mitschud/DirtyFrag`：`INTERNET` + `RECEIVE_BOOT_COMPLETED` + `WAKE_LOCK`
+- `dugongzi/DirtyFragX`：同上 + `REQUEST_INSTALL_PACKAGES`
+- `combeng6th/DirtyInit` 甚至写注释「INTERNET: only permission required for the
+  exploit chain (IpSecManager + UDP loopback)」
+
+而 V2301A 专属这份 Manifest 只声明了 `moe.shizuku.manager.permission.API_V23`。
+本版补上 INTERNET，并在 `SocketException` 时打印精准诊断而不是只丢个堆栈。
+
+**② 包名与 LKM/bootstrap 硬编码路径不一致**
+`bootstrap.c` 写死：
+```
+KSUD_STAGE "/data/user_de/0/df.root/ksud"
+PREFS_PATH "/data/user_de/0/df.root/shared_prefs/dfroot.xml"
+```
+预编译 `dfroot-android12-5.10.ko` 的 `call_usermodehelper` 也执行
+`/data/user_de/0/df.root/bootstrap`。但原包 `applicationId` 是
+`com.iqooneo8.dirtyfrag`，且 `stageBin` 用 CE context 的 `ctx.filesDir` 落到
+`/data/user/0/.../files/` —— 即使修了 EPERM，LKM 加载成功后 bootstrap
+也读不到 prefs（`/dev/dfme0`）、找不到 ksud，一样拿不到 root。
+
+本版修正：
+- `applicationId = "df.root"`（与全部上游及 LKM 硬编码一致）
+- `stageBin` 用 `createDeviceProtectedStorageContext().filesDir.parentFile`
+  → `/data/user_de/0/df.root/ksud` 与 `.../bootstrap`
+- `dfroot` 偏好读写全部走 DE context，并显式写
+  `soft_reboot=false` / `disable_modules=true`（对应上游 FAQ 的两个 escape hatch）
+- `SocketException` 分支给出 DIAG 行
+
+**注意**：包名变了属于新装，需先卸载官方 v1.0.1 原包；固定签名密钥不变。

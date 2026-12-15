@@ -20,11 +20,11 @@ android {
     }
     buildToolsVersion = "37.0.0"
     defaultConfig {
-        applicationId = "com.iqooneo8.dirtyfrag"
+        applicationId = "df.root"
         minSdk = 33
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2-fixed"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- ★ 缺这个权限，untrusted_app 的 socket() 会被 SELinux 拒绝：
+         java.net.SocketException: socket failed: EPERM (Operation not permitted)。
+         IpSecManager + UDP loopback 需要它，是整条利用链唯一的必需权限。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <queries>

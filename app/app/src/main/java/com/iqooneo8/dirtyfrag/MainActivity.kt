@@ -210,7 +210,7 @@ class MainActivity : ComponentActivity() {
         vfsSupport = getSharedPreferences("pyb110", MODE_PRIVATE).getBoolean("vfs_support", false)
         val savedManager = getSharedPreferences("pyb110", MODE_PRIVATE).getString("manager", null)
         manager = runCatching { ManagerKind.valueOf(savedManager ?: "") }.getOrDefault(ManagerKind.KERNELSU)
-        getSharedPreferences("dfroot", MODE_PRIVATE).edit().putString("su_manager", manager.pkg).apply()
+        createDeviceProtectedStorageContext().getSharedPreferences("dfroot", MODE_PRIVATE).edit().putString("su_manager", manager.pkg).commit()
         kernelVersion = runCatching { android.system.Os.uname().release }.getOrDefault("未知")
         deviceModel = resolveDeviceName()
         refreshStaticStateAsync()
@@ -1124,7 +1124,7 @@ class MainActivity : ComponentActivity() {
     private fun selectManager(kind: ManagerKind) {
         manager = kind
         getSharedPreferences("pyb110", MODE_PRIVATE).edit().putString("manager", kind.name).apply()
-        getSharedPreferences("dfroot", MODE_PRIVATE).edit().putString("su_manager", kind.pkg).apply()
+        createDeviceProtectedStorageContext().getSharedPreferences("dfroot", MODE_PRIVATE).edit().putString("su_manager", kind.pkg).commit()
         val info = runCatching { packageManager.getApplicationInfo(kind.pkg, 0) }.getOrNull()
         when {
             info == null ->
