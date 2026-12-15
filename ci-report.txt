@@ -1,0 +1,26 @@
++ mkdir -p apk
++ BT=/usr/local/lib/android/sdk/build-tools/37.0.0
++ ls -l /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign
+-rwxrwxrwx 1 root root   2959 Nov 29 21:37 /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
+-rwxrwxrwx 1 root root 256480 Nov 29 21:37 /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign
++ cp app/app/build/outputs/apk/debug/app-debug.apk apk/raw.apk
++ /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign -f 4 apk/raw.apk apk/aligned.apk
++ /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner sign --ks signing/release.jks --ks-pass pass:v2301a2026 --key-pass pass:v2301a2026 --v1-signing-enabled true --v2-signing-enabled true --out apk/V2301A一键临时Root.apk apk/aligned.apk
+Failed to load signer "signer #1"
+java.io.FileNotFoundException: signing/release.jks (No such file or directory)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:106)
+	at com.android.apksigner.SignerParams.loadKeyStoreFromFile(SignerParams.java:446)
+	at com.android.apksigner.SignerParams.loadPrivateKeyAndCertsFromKeyStore(SignerParams.java:333)
+	at com.android.apksigner.SignerParams.loadPrivateKeyAndCerts(SignerParams.java:261)
+	at com.android.apksigner.ApkSignerTool.getSignerConfig(ApkSignerTool.java:523)
+	at com.android.apksigner.ApkSignerTool.sign(ApkSignerTool.java:407)
+	at com.android.apksigner.ApkSignerTool.main(ApkSignerTool.java:94)
+sign outcome: success
+ANDROID_HOME=/usr/local/lib/android/sdk
+total 127M
+-rw-r--r-- 1 runner runner  62M Dec 15 14:38 aligned.apk
+-rw-r--r-- 1 runner runner  62M Dec 15 14:38 raw.apk
+-rw-r--r-- 1 runner runner 2.9M Dec 15 14:38 官方V2301A一键越狱-v1.0.1.apk
