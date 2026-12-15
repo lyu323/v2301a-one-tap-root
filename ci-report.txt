@@ -2,11 +2,11 @@
 + BT=/usr/local/lib/android/sdk/build-tools/37.0.0
 + set -o pipefail
 + ls -l /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign
--rwxrwxrwx 1 root root   2959 Nov 29 21:32 /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
--rwxrwxrwx 1 root root 256480 Nov 29 21:32 /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign
+-rwxrwxrwx 1 root root   2959 Nov 29 21:37 /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
+-rwxrwxrwx 1 root root 256480 Nov 29 21:37 /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign
 + base64 -d signing/release_key.b64
 + ls -l /tmp/release.jks
--rw-r--r-- 1 runner runner 2696 Dec 15 14:45 /tmp/release.jks
+-rw-r--r-- 1 runner runner 2696 Dec 15 15:07 /tmp/release.jks
 + cp app/app/build/outputs/apk/debug/app-debug.apk apk/raw.apk
 + /usr/local/lib/android/sdk/build-tools/37.0.0/zipalign -f 4 apk/raw.apk apk/aligned.apk
 + /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner sign --ks /tmp/release.jks --ks-pass pass:v2301a2026 --key-pass pass:v2301a2026 --v1-signing-enabled true --v2-signing-enabled true --out apk/V2301A一键临时Root.apk apk/aligned.apk
@@ -24,6 +24,6 @@ Number of signers: 1
 sign outcome: success
 ANDROID_HOME=/usr/local/lib/android/sdk
 total 66M
--rw-r--r-- 1 runner runner  62M Dec 15 14:45 V2301A一键临时Root.apk
--rw-r--r-- 1 runner runner 502K Dec 15 14:45 V2301A一键临时Root.apk.idsig
--rw-r--r-- 1 runner runner 2.9M Dec 15 14:45 官方V2301A一键越狱-v1.0.1.apk
+-rw-r--r-- 1 runner runner  62M Dec 15 15:07 V2301A一键临时Root.apk
+-rw-r--r-- 1 runner runner 502K Dec 15 15:07 V2301A一键临时Root.apk.idsig
+-rw-r--r-- 1 runner runner 2.9M Dec 15 15:07 官方V2301A一键越狱-v1.0.1.apk
