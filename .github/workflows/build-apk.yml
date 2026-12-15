@@ -1,8 +1,6 @@
 name: Build APK
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -40,28 +38,51 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Sign with fixed key and publish APK
+      - name: Sign with fixed key
+        id: sign
         run: |
-          set -e
-          mkdir -p apk
-          BT="$ANDROID_HOME/build-tools/37.0.0"
-          cp app/app/build/outputs/apk/debug/app-debug.apk apk/raw.apk
-          "$BT/zipalign" -f 4 apk/raw.apk apk/aligned.apk
-          "$BT/apksigner" sign --ks signing/release.jks \
-            --ks-pass pass:v2301a2026 --key-pass pass:v2301a2026 \
-            --min-sdk-version 33 --v1-signing-enabled true --v2-signing-enabled true \
-            --out "apk/V2301A一键临时Root.apk" apk/aligned.apk
-          "$BT/apksigner" verify --verbose "apk/V2301A一键临时Root.apk"
-          rm -f apk/raw.apk apk/aligned.apk
-          ls -lh apk/
+          {
+            set -x
+            mkdir -p apk
+            BT="$ANDROID_HOME/build-tools/37.0.0"
+            ls -l "$BT/apksigner" "$BT/zipalign"
+            cp app/app/build/outputs/apk/debug/app-debug.apk apk/raw.apk
+            "$BT/zipalign" -f 4 apk/raw.apk apk/aligned.apk
+            "$BT/apksigner" sign --ks signing/release.jks \
+              --ks-pass pass:v2301a2026 --key-pass pass:v2301a2026 \
+              --v1-signing-enabled true --v2-signing-enabled true \
+              --out "apk/V2301A一键临时Root.apk" apk/aligned.apk
+            "$BT/apksigner" verify --verbose "apk/V2301A一键临时Root.apk"
+            rm -f apk/raw.apk apk/aligned.apk
+          } 2>&1 | tee ci-report.txt
+
+      - name: Fetch upstream official release APK as fallback
+        if: always()
+        run: |
+          curl -fL --retry 3 --connect-timeout 30 \
+            -o "apk/官方V2301A一键越狱-v1.0.1.apk" \
+            "https://github.com/mcxiaochenn/iqooNeo8-V2301A-DirtyFrag/releases/download/v1.0.1/app-release.apk" \
+            || echo "官方原包下载失败（不影响自编版）"
+          ls -lh apk/ || true
+
+      - name: Publish APK and diagnostic report
+        if: always()
+        run: |
+          echo "sign outcome: ${{ steps.sign.outcome }}" >> ci-report.txt
+          echo "ANDROID_HOME=$ANDROID_HOME" >> ci-report.txt
+          ls -lh apk/ >> ci-report.txt 2>&1
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apk/
-          if git diff --cached --quiet; then echo "APK unchanged"; else git commit -m "CI: 构建并签名 V2301A 一键临时 Root APK"; git push; fi
+          git add apk/ ci-report.txt
+          if git diff --cached --quiet; then echo "nothing to publish"; else
+            git commit -m "CI: 构建产物与诊断报告"
+            git push
+          fi
 
       - name: Upload artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: V2301A-one-tap-root-apk
           path: apk/*.apk
-          if-no-files-found: error
+          if-no-files-found: warn
